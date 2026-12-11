@@ -7,7 +7,12 @@ The judge then compares the line against other entries two at a time.
 The line below is the excuse that follows "it works on my machine": the
 double-click is the exact thing that differed, 9:04 and Priya are the exact
 hour and person, and the closing turn reframes the bug as a success.
+
+Everything the entry runs is in this one file: no network, no secrets, no
+input files. The same bytes come out on every run.
 """
+
+import os
 
 ENTRY_LINE = (
     "It works if you click once and wait; at 9:04 Priya double-clicked Pay "
@@ -42,14 +47,21 @@ def validate(line):
 
 
 def write_entry():
-    """Write the entry line to the harness output path as UTF-8."""
-    import os
+    """Write the validated entry line to the harness output path.
 
+    The file holds the line and nothing else — no trailing newline — so the
+    text the judge reads is exactly the text that was gated, byte for byte,
+    on every run.
+    """
     line = validate(ENTRY_LINE)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
         handle.write(line)
 
 
-if __name__ == "__main__":
+def main():
     write_entry()
+
+
+if __name__ == "__main__":
+    main()

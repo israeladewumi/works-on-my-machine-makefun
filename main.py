@@ -16,14 +16,39 @@ ENTRY_LINE = (
 
 OUTPUT_PATH = "/output/entry.txt"
 
+# The sealed gate: UTF-8 text of 1 to 200 characters, not only white space.
+MIN_CHARS = 1
+MAX_CHARS = 200
+
+
+def validate(line):
+    """Refuse to ship a line the gate would reject.
+
+    The gate counts characters, so the check counts characters too, and it
+    also rejects a line that is only white space or that smuggles in a
+    second line: the brief asks for one line only.
+    """
+    if not MIN_CHARS <= len(line) <= MAX_CHARS:
+        raise ValueError(
+            "entry line is %d characters; the gate allows %d to %d"
+            % (len(line), MIN_CHARS, MAX_CHARS)
+        )
+    if not line.strip():
+        raise ValueError("entry line is only white space")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry line must be a single line")
+    line.encode("utf-8")  # raises if the text cannot be written as UTF-8
+    return line
+
 
 def write_entry():
     """Write the entry line to the harness output path as UTF-8."""
     import os
 
+    line = validate(ENTRY_LINE)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
-        handle.write(ENTRY_LINE)
+        handle.write(line)
 
 
 if __name__ == "__main__":
